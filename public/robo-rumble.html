@@ -232,11 +232,14 @@ function think(r){
   if(r.stagger>0){ r.setState('STAGGER','over-committed, recovering balance'); return; }
   if(r.atk){ r.setState('ATTACK','attack animation in progress'); return; }
 
-  // universal panic retreat (Brawler ignores it)
-  if(hpF<0.22 && s.key!=='BRAWLER' && Math.random()<0.5){
+  // universal panic retreat (Brawler ignores it) — sticky so it doesn't flip-flop
+  if(r.retreatT>0) r.retreatT--;
+  if(hpF<0.22 && s.key!=='BRAWLER' && (r.retreatT>0 || (r.state!=='RETREAT' && Math.random()<0.02))){
+    if(r.retreatT<=0) r.retreatT=90;
     r.setState('RETREAT',`${s.label}: critical at ${(hpF*100)|0}% HP, breaking away to reset`);
     return;
   }
+
   // reactive dodging
   if(threat && r.dodgeCd<=0 && Math.random()<s.dodge){
     r.setState('EVADE',`${s.label}: read incoming ${t.name} wind-up at ${d|0}px, slipping aside`);
