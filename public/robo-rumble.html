@@ -166,7 +166,7 @@ class Robot{
     this.atk=null;            // {kind, t, windup, recover, resolved}
     this.cdL=0; this.cdH=0;
     this.dodgeT=0; this.dodgeCd=0; this.stagger=0; this.grabT=0;
-    this.comboLeft=0; this.target=null; this.strafeDir=Math.random()<.5?1:-1;
+    this.comboLeft=0; this.retreatT=0; this.target=null; this.strafeDir=Math.random()<.5?1:-1;
     this.animT=rnd(0,10); this.stride=0; this.flash=0; this.hurt=0;
     this.alive=true;
     this.stats={dealt:0,taken:0,attempts:0,landed:0,missed:0,dodges:0,states:{}};
