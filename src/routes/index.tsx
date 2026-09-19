@@ -1,23 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Robo Rumble — Browser Battle Simulator" },
+      {
+        name: "description",
+        content:
+          "Watch AI robots fight in five distinct combat styles, with replays and a full diagnostic match log.",
+      },
+      { property: "og:title", content: "Robo Rumble — Browser Battle Simulator" },
+      {
+        property: "og:description",
+        content:
+          "Kung Fu, Wrestler, Boxer, Brawler and Martial Arts robots battle in a live canvas arena.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <div className="h-screen w-screen bg-background">
+      <iframe
+        src="/robo-rumble.html"
+        title="Robo Rumble battle simulator"
+        className="h-full w-full border-0"
       />
     </div>
   );
