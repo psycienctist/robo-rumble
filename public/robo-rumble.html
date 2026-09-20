@@ -4,70 +4,91 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Robo Rumble — Battle Simulator</title>
+<meta name="description" content="A cinematic autonomous robot battle broadcast with live combat telemetry and instant replays." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#0b0e14; --panel:#121724; --line:#232b3d; --txt:#d8e0f0; --dim:#8b97ad;
-    --hot:#ff8a3d; --cool:#43d9ff; --ok:#5ce08a; --bad:#ff4d5e;
+    --bg:#07090d;--panel:#171c24;--panel-glass:rgba(23,28,36,.88);--line:#303741;
+    --txt:#e8f0f7;--dim:#84909d;--hot:#ff5a1f;--cool:#4ed7e8;--ok:#65d39a;--bad:#ff3e4d;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{background:var(--bg);color:var(--txt);font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden}
-  #app{display:flex;height:100%}
-  #stage{position:relative;flex:1;min-width:0}
+  body{background:var(--bg);color:var(--txt);font:14px/1.35 Barlow,Arial,sans-serif;overflow:hidden}
+  button,select{font-family:Barlow,Arial,sans-serif}
+  #app{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:64px minmax(0,1fr) 66px;height:100%;border:1px solid var(--line);background:var(--bg)}
+  #broadcast{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;border-bottom:1px solid var(--line);background:rgba(7,9,13,.94);z-index:20}
+  .live{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.6px}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 12px var(--bad);animation:pulse 1.4s infinite}
+  .brand{text-align:center;line-height:.9}.brand strong{display:block;font:36px/1 Bebas Neue,sans-serif;letter-spacing:1px}.brand span{color:var(--hot);font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+  .clock{text-align:right}.clock small{display:block;color:var(--dim);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+  #timer{font:26px/1 Bebas Neue,sans-serif;color:var(--txt);font-variant-numeric:tabular-nums}
+  #stage{position:relative;min-width:0;min-height:0;overflow:hidden}
   canvas{display:block;width:100%;height:100%;background:#05070c}
   #hud{position:absolute;inset:0;pointer-events:none}
-  #bar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;
-       padding:8px 10px;background:linear-gradient(#0b0e14ee,#0b0e1400);pointer-events:auto;flex-wrap:wrap}
+  #hud:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,9,13,.35),transparent 15%,transparent 80%,rgba(7,9,13,.25)),repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 4px);mix-blend-mode:screen}
+  #bar{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 16px;background:#0b0e13;border-top:1px solid var(--line);pointer-events:auto;overflow-x:auto}
   button,select{background:var(--panel);color:var(--txt);border:1px solid var(--line);
-       border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
-  button:hover{border-color:var(--cool)}
+       border-radius:2px;padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;cursor:pointer;white-space:nowrap;transition:border-color .18s,background .18s,color .18s}
+   button:hover{border-color:var(--hot);background:#202630}
+   #btnNew{background:var(--hot);border-color:var(--hot);color:#07090d}
   button[disabled]{opacity:.4;cursor:not-allowed}
-  #timer{margin-left:auto;font-size:18px;letter-spacing:1px;color:var(--hot)}
-  #roster{position:absolute;left:10px;top:52px;display:flex;flex-direction:column;gap:6px;width:230px}
-  .card{background:#121724cc;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-  .card .nm{display:flex;justify-content:space-between;font-size:12px}
-  .card .sty{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:1px}
-  .hp{height:6px;background:#2a3143;border-radius:3px;overflow:hidden;margin-top:4px}
+  #roster{position:absolute;left:16px;top:18px;display:flex;flex-direction:column;gap:7px;width:min(228px,36vw);z-index:2}
+  #roster:before{content:"COMBATANTS // LIVE";display:block;color:var(--dim);font-size:9px;font-weight:700;letter-spacing:1.8px;margin-bottom:2px}
+  .card{position:relative;background:linear-gradient(90deg,rgba(7,9,13,.94),rgba(23,28,36,.72));border-left:2px solid var(--line);border-bottom:1px solid var(--line);padding:7px 9px;backdrop-filter:blur(7px)}
+  .card .nm{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.5px}
+  .card .sty{color:var(--dim);font-size:8px;text-transform:uppercase;letter-spacing:1.2px}
+  .hp{height:4px;background:#2a3143;overflow:hidden;margin-top:5px;transform:skewX(-16deg)}
   .hp i{display:block;height:100%;transition:width .12s linear}
   .dead{opacity:.35}
   #banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-     flex-direction:column;text-align:center;background:#05070cbb;gap:8px}
-  #banner h1{margin:0;font-size:40px;letter-spacing:4px;color:var(--hot)}
-  #banner .sub{color:var(--dim);max-width:600px}
+      flex-direction:column;text-align:center;background:radial-gradient(circle,rgba(7,9,13,.42),rgba(7,9,13,.88));gap:4px;z-index:5}
+  #banner h1{margin:0;font:clamp(58px,10vw,126px)/.85 Bebas Neue,sans-serif;letter-spacing:1px;color:var(--txt);text-shadow:8px 8px 0 rgba(255,90,31,.45)}
+  #banner .sub{color:var(--dim);max-width:650px;text-transform:uppercase;font-size:11px;font-weight:600;letter-spacing:1.4px;padding:0 20px}
   #banner.hide{display:none}
   #replayBar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;
-     padding:8px 10px;background:linear-gradient(#0b0e1400,#0b0e14ee);pointer-events:auto}
+      padding:10px 14px;background:rgba(7,9,13,.94);border-top:1px solid var(--hot);pointer-events:auto;z-index:8}
   #replayBar.hide{display:none}
   #scrub{flex:1}
-  #log{width:400px;border-left:1px solid var(--line);background:#0d1119;display:flex;flex-direction:column}
+  #log{grid-column:2;grid-row:2;border-left:1px solid var(--line);background:#0b0e13;display:flex;flex-direction:column;min-height:0}
   #log.hide{display:none}
-  #log h2{margin:0;padding:10px;font-size:12px;letter-spacing:2px;border-bottom:1px solid var(--line);color:var(--dim)}
-  #logBody{flex:1;overflow:auto;padding:8px;white-space:pre-wrap;font-size:11px;line-height:1.5}
+  #log h2{margin:0;padding:15px 14px;font:20px/1 Bebas Neue,sans-serif;letter-spacing:1px;border-bottom:1px solid var(--line);color:var(--txt)}
+  #log h2:after{content:"REALTIME";float:right;color:var(--hot);font:8px/20px Barlow,sans-serif;letter-spacing:1.4px}
+  #logBody{flex:1;overflow:auto;padding:10px;white-space:pre-wrap;font:9px/1.45 ui-monospace,SFMono-Regular,monospace;color:#9ba7b4}
   .e{border-left:2px solid var(--line);padding:2px 0 2px 7px;margin-bottom:3px}
   .e.hit{border-color:var(--hot)} .e.miss{border-color:#4a5266} .e.ko{border-color:var(--bad)}
-  .e.state{border-color:#3a4459} .e b{color:#fff} .e i{color:var(--dim);font-style:normal}
+  .e.state{border-color:#3a4459} .e b{color:var(--txt)} .e i{color:var(--dim);font-style:normal}
   .sum{border:1px dashed var(--line);padding:8px;margin-top:10px;color:var(--ok)}
+  #ticker{margin-left:auto;display:flex;align-items:center;min-width:0;max-width:42%;color:var(--dim);font:10px/1.2 ui-monospace,monospace;overflow:hidden;white-space:nowrap}
+  #ticker:before{content:"LIVE";color:var(--hot);font:bold 9px Barlow,sans-serif;letter-spacing:1px;margin-right:10px}
+  #liveCall{overflow:hidden;text-overflow:ellipsis}
+  .frame-corner{position:absolute;width:26px;height:26px;z-index:4;pointer-events:none}.tl{top:10px;left:10px;border-top:2px solid var(--hot);border-left:2px solid var(--hot)}.tr{top:10px;right:10px;border-top:2px solid var(--line);border-right:2px solid var(--line)}.bl{bottom:10px;left:10px;border-bottom:2px solid var(--line);border-left:2px solid var(--line)}.br{bottom:10px;right:10px;border-bottom:2px solid var(--hot);border-right:2px solid var(--hot)}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+  @media(max-width:820px){
+    #app{grid-template-columns:1fr;grid-template-rows:52px minmax(0,1fr) 58px}
+    #broadcast{padding:0 10px}.brand strong{font-size:27px}.brand span{font-size:7px;letter-spacing:1.8px}.live span:last-child{display:none}.clock small{display:none}#timer{font-size:22px}
+    #log{position:absolute;inset:52px 0 58px 25%;z-index:30;box-shadow:-20px 0 60px #000;display:flex}#log.hide{display:none}
+    #roster{left:8px;top:10px;width:145px;gap:4px}#roster:before{font-size:7px}.card{padding:5px 6px}.card .nm{font-size:8px}.card .sty{font-size:6px}.hp{margin-top:3px}
+    #bar{padding:8px;gap:6px}button,select{padding:7px 8px;font-size:9px}#ticker{display:none}
+    #banner h1{font-size:64px}#banner .sub{font-size:8px}.frame-corner{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
+  <header id="broadcast">
+    <div class="live"><i class="live-dot"></i><span>Live broadcast // Sector 7</span></div>
+    <div class="brand"><strong>ROBO RUMBLE</strong><span>Autonomous combat league</span></div>
+    <div class="clock"><small>Battle time</small><span id="timer">00:00</span></div>
+  </header>
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="hud">
-      <div id="bar">
-        <button id="btnNew">New Match</button>
-        <button id="btnRand">Randomize Styles</button>
-        <select id="selCount">
-          <option value="4">4 robots</option>
-          <option value="5" selected>5 robots</option>
-          <option value="6">6 robots</option>
-        </select>
-        <button id="btnLog">Toggle Log</button>
-        <button id="btnReplay" disabled>Replay</button>
-        <span id="timer">00:00</span>
-      </div>
       <div id="roster"></div>
       <div id="banner"><h1>ROBO RUMBLE</h1><div class="sub">Press “New Match” to begin.</div></div>
+      <i class="frame-corner tl"></i><i class="frame-corner tr"></i><i class="frame-corner bl"></i><i class="frame-corner br"></i>
       <div id="replayBar" class="hide">
         <button id="rPlay">Pause</button>
         <button id="rRestart">Restart</button>
@@ -79,9 +100,21 @@
     </div>
   </div>
   <aside id="log">
-    <h2>DIAGNOSTIC LOG</h2>
+    <h2>COMBAT FEED</h2>
     <div id="logBody"></div>
   </aside>
+  <div id="bar">
+    <button id="btnNew">New Match</button>
+    <button id="btnRand">Randomize</button>
+    <select id="selCount" aria-label="Robot count">
+      <option value="4">4 robots</option>
+      <option value="5" selected>5 robots</option>
+      <option value="6">6 robots</option>
+    </select>
+    <button id="btnLog">Combat Feed</button>
+    <button id="btnReplay" disabled>Replay</button>
+    <div id="ticker"><span id="liveCall">Arena systems armed. Awaiting first impact.</span></div>
+  </div>
 </div>
 <script>
 /* ============================================================================
@@ -501,6 +534,8 @@ const Log = {
   turning(txt){ this.turns.push(txt); },
   push(kind,text){
     this.entries.push({kind,text});
+    const liveCall=document.getElementById('liveCall');
+    if(liveCall) liveCall.textContent=text.replace(/\s+/g,' ').replace(/^\[t\d+\]\s*/, '').slice(0,150);
     const div=document.createElement('div');
     div.className='e '+kind; div.textContent=text;
     logBody.appendChild(div);
