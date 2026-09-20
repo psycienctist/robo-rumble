@@ -7,7 +7,7 @@
 <meta name="description" content="A cinematic autonomous robot battle broadcast with live combat telemetry and instant replays." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,500;0,700;1,600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#07090d;--panel:#171c24;--panel-glass:rgba(23,28,36,.88);--line:#303741;
@@ -15,19 +15,19 @@
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{background:var(--bg);color:var(--txt);font:14px/1.35 Barlow,Arial,sans-serif;overflow:hidden}
-  button,select{font-family:Barlow,Arial,sans-serif}
+  body{background:var(--bg);color:var(--txt);font:14px/1.35 "Chakra Petch",Arial,sans-serif;overflow:hidden}
+  button,select{font-family:"Chakra Petch",Arial,sans-serif}
   #app{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:64px minmax(0,1fr) 66px;height:100%;border:1px solid var(--line);background:var(--bg)}
   #broadcast{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;border-bottom:1px solid var(--line);background:rgba(7,9,13,.94);z-index:20}
   .live{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.6px}
   .live-dot{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 12px var(--bad);animation:pulse 1.4s infinite}
-  .brand{text-align:center;line-height:.9}.brand strong{display:block;font:36px/1 Bebas Neue,sans-serif;letter-spacing:1px}.brand span{color:var(--hot);font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+  .brand{text-align:center;line-height:.9}.brand strong{display:block;font:italic 700 30px/1 "Chakra Petch",sans-serif;letter-spacing:0}.brand span{color:var(--hot);font-size:8px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
   .clock{text-align:right}.clock small{display:block;color:var(--dim);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
-  #timer{font:26px/1 Bebas Neue,sans-serif;color:var(--txt);font-variant-numeric:tabular-nums}
+  #timer{font:700 23px/1 "JetBrains Mono",monospace;color:var(--txt);font-variant-numeric:tabular-nums}
   #stage{position:relative;min-width:0;min-height:0;overflow:hidden}
   canvas{display:block;width:100%;height:100%;background:#05070c}
   #hud{position:absolute;inset:0;pointer-events:none}
-  #hud:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,9,13,.35),transparent 15%,transparent 80%,rgba(7,9,13,.25)),repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 4px);mix-blend-mode:screen}
+  #hud:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 45%,rgba(0,0,0,.68) 100%),repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 4px);mix-blend-mode:screen}
   #bar{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 16px;background:#0b0e13;border-top:1px solid var(--line);pointer-events:auto;overflow-x:auto}
   button,select{background:var(--panel);color:var(--txt);border:1px solid var(--line);
        border-radius:2px;padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;cursor:pointer;white-space:nowrap;transition:border-color .18s,background .18s,color .18s}
@@ -53,25 +53,35 @@
   #scrub{flex:1}
   #log{grid-column:2;grid-row:2;border-left:1px solid var(--line);background:#0b0e13;display:flex;flex-direction:column;min-height:0}
   #log.hide{display:none}
-  #log h2{margin:0;padding:15px 14px;font:20px/1 Bebas Neue,sans-serif;letter-spacing:1px;border-bottom:1px solid var(--line);color:var(--txt)}
-  #log h2:after{content:"REALTIME";float:right;color:var(--hot);font:8px/20px Barlow,sans-serif;letter-spacing:1.4px}
-  #logBody{flex:1;overflow:auto;padding:10px;white-space:pre-wrap;font:9px/1.45 ui-monospace,SFMono-Regular,monospace;color:#9ba7b4}
+   #log h2{margin:0;padding:15px 14px;font:italic 700 18px/1 "Chakra Petch",sans-serif;letter-spacing:0;border-bottom:1px solid var(--line);color:var(--txt)}
+   #log h2:after{content:"REALTIME";float:right;color:var(--hot);font:8px/20px "Chakra Petch",sans-serif;letter-spacing:1.4px}
+   #logBody{flex:1;overflow:auto;padding:10px;white-space:pre-wrap;font:9px/1.45 "JetBrains Mono",monospace;color:#9ba7b4}
   .e{border-left:2px solid var(--line);padding:2px 0 2px 7px;margin-bottom:3px}
   .e.hit{border-color:var(--hot)} .e.miss{border-color:#4a5266} .e.ko{border-color:var(--bad)}
   .e.state{border-color:#3a4459} .e b{color:var(--txt)} .e i{color:var(--dim);font-style:normal}
   .sum{border:1px dashed var(--line);padding:8px;margin-top:10px;color:var(--ok)}
-  #ticker{margin-left:auto;display:flex;align-items:center;min-width:0;max-width:42%;color:var(--dim);font:10px/1.2 ui-monospace,monospace;overflow:hidden;white-space:nowrap}
-  #ticker:before{content:"LIVE";color:var(--hot);font:bold 9px Barlow,sans-serif;letter-spacing:1px;margin-right:10px}
+   #ticker{margin-left:auto;display:flex;align-items:center;min-width:0;max-width:42%;color:var(--dim);font:10px/1.2 "JetBrains Mono",monospace;overflow:hidden;white-space:nowrap}
+   #ticker:before{content:"LIVE";color:var(--hot);font:bold 9px "Chakra Petch",sans-serif;letter-spacing:1px;margin-right:10px}
   #liveCall{overflow:hidden;text-overflow:ellipsis}
+   #viewer{position:absolute;right:16px;top:16px;z-index:4;padding:5px 8px;background:rgba(7,9,13,.78);border:1px solid var(--line);color:var(--dim);font:700 9px/1 "JetBrains Mono",monospace;letter-spacing:.4px}
+   #viewer:before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad);animation:pulse 1.4s infinite}
+   #telemetry{position:absolute;left:16px;bottom:16px;z-index:4;color:var(--dim);font:700 8px/1.5 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 1px 4px #000}
+   #telemetry b{display:block;color:var(--cool);font-weight:700}
+   #impactCall{position:absolute;left:50%;top:48%;z-index:7;transform:translate(-50%,-50%) skewX(-8deg);opacity:0;pointer-events:none;color:var(--txt);font:italic 700 clamp(30px,6vw,76px)/.86 "Chakra Petch",sans-serif;text-align:center;text-transform:uppercase;text-shadow:4px 4px 0 var(--hot),0 0 28px rgba(255,90,31,.8)}
+   #impactCall.show{animation:impactCall .72s cubic-bezier(.16,.84,.3,1)}
+   #impactCall small{display:block;margin-top:8px;color:var(--cool);font:700 9px/1 "JetBrains Mono",monospace;letter-spacing:3px;text-shadow:0 0 10px var(--cool)}
+   #stage.flash:after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--txt);animation:arenaFlash .16s ease-out forwards;mix-blend-mode:screen}
   .frame-corner{position:absolute;width:26px;height:26px;z-index:4;pointer-events:none}.tl{top:10px;left:10px;border-top:2px solid var(--hot);border-left:2px solid var(--hot)}.tr{top:10px;right:10px;border-top:2px solid var(--line);border-right:2px solid var(--line)}.bl{bottom:10px;left:10px;border-bottom:2px solid var(--line);border-left:2px solid var(--line)}.br{bottom:10px;right:10px;border-bottom:2px solid var(--hot);border-right:2px solid var(--hot)}
   @keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+   @keyframes impactCall{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8) skewX(-8deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(.92) skewX(-8deg)}28%{transform:translate(-50%,-50%) scale(1.03) skewX(-8deg)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1) skewX(-8deg)}}
+   @keyframes arenaFlash{from{opacity:.34}to{opacity:0}}
   @media(max-width:820px){
     #app{grid-template-columns:1fr;grid-template-rows:52px minmax(0,1fr) 58px}
-    #broadcast{padding:0 10px}.brand strong{font-size:27px}.brand span{font-size:7px;letter-spacing:1.8px}.live span:last-child{display:none}.clock small{display:none}#timer{font-size:22px}
+     #broadcast{padding:0 10px}.brand{text-align:left}.brand strong{font-size:21px}.brand span{font-size:6px;letter-spacing:1.6px}.live{position:absolute;left:10px;bottom:5px}.live span:last-child{font-size:6px;display:inline}.clock small{display:block;font-size:6px}#timer{font-size:17px}
     #log{position:absolute;inset:52px 0 58px 25%;z-index:30;box-shadow:-20px 0 60px #000;display:flex}#log.hide{display:none}
     #roster{left:8px;top:10px;width:145px;gap:4px}#roster:before{font-size:7px}.card{padding:5px 6px}.card .nm{font-size:8px}.card .sty{font-size:6px}.hp{margin-top:3px}
     #bar{padding:8px;gap:6px}button,select{padding:7px 8px;font-size:9px}#ticker{display:none}
-    #banner h1{font-size:64px}#banner .sub{font-size:8px}.frame-corner{display:none}
+     #banner h1{font-size:54px}#banner .sub{font-size:8px}.frame-corner{display:none}#viewer{right:8px;top:9px;font-size:7px}#telemetry{left:8px;bottom:8px;font-size:6px}#impactCall{font-size:34px;width:90%}
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -87,6 +97,9 @@
     <canvas id="cv"></canvas>
     <div id="hud">
       <div id="roster"></div>
+      <div id="viewer">12.4K VIEWING</div>
+      <div id="telemetry"><b>WEAPON_SYS // ENGAGED</b><span id="telemetryLine">5 SIGNALS · CORE LOAD 88%</span></div>
+      <div id="impactCall">HEAVY IMPACT<small>DIRECT METAL CONTACT</small></div>
       <div id="banner"><h1>ROBO RUMBLE</h1><div class="sub">Press “New Match” to begin.</div></div>
       <i class="frame-corner tl"></i><i class="frame-corner tr"></i><i class="frame-corner bl"></i><i class="frame-corner br"></i>
       <div id="replayBar" class="hide">
@@ -398,9 +411,11 @@ function resolveAttack(r){
   const push = a.kind==='grapple'?9 : a.kind==='heavy'?5 : 1.8;
   t.vx+=Math.cos(ka)*push; t.vy+=Math.sin(ka)*push;
 
-  sparks(t.x,t.y, a.kind==='light'?8:18, s.color);
+  sparks(t.x,t.y, a.kind==='light'?11:24, s.color);
+  impactBurst(t.x,t.y,ka,a.kind==='light'?1:1.75,s.color);
   if(dmg>=12) debris(t.x,t.y, 8);
-  Camera.shake(a.kind==='light'?2.5:8);
+  Camera.shake(a.kind==='light'?3.5:10);
+  announceImpact(a.kind==='grapple'?'STEEL SLAM':a.kind==='heavy'?'HEAVY IMPACT':backstab?'BACK STRIKE':'DIRECT HIT', `${r.name} // ${dmg} DAMAGE`, a.kind!=='light');
   a.kind==='light'?Sound.hit():Sound.heavy();
 
   if(a.kind==='light' && r.comboLeft>0) r.comboLeft--;
@@ -416,6 +431,8 @@ function resolveAttack(r){
     t.alive=false; t.setState('DISABLED','systems offline');
     Camera.shake(16); Camera.punch(); Sound.ko();
     debris(t.x,t.y,40); sparks(t.x,t.y,36,'#ffd24a');
+    impactBurst(t.x,t.y,ka,3,'#ff5a1f');
+    announceImpact('KNOCKOUT', `${r.name} FINISHES ${t.name}`, true);
     Log.event('ko', r, `${s.label}: FINISHING BLOW — ${t.name} (${t.style.label}) is disabled`,
       {target:t, action:'finisher', outcome:'KO', dmg, hpBefore, hpAfter:0, myHp});
     Log.turning(`${r.name} (${s.label}) eliminated ${t.name} (${t.style.label}) with a ${a.kind} at tick ${Match.tick}.`);
@@ -454,6 +471,13 @@ function sparks(x,y,n,c){ for(let i=0;i<n;i++){const a=rnd(0,7),s=rnd(1.5,6);
   Match.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(12,26),max:26,c:c||'#ffd24a',k:'spark'});}}
 function debris(x,y,n){ for(let i=0;i<n;i++){const a=rnd(0,7),s=rnd(1,4);
   Match.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(20,50),max:50,c:'#8b97ad',k:'debris',rot:rnd(0,6),vr:rnd(-.3,.3),sz:rnd(2,5)});}}
+function impactBurst(x,y,a,power,c){
+  Match.particles.push({x,y,life:18*power,max:18*power,c,k:'ring',sz:power});
+  for(let i=0;i<5+power*4;i++){
+    const aa=a+Math.PI+rnd(-.75,.75), len=rnd(24,58)*power;
+    Match.particles.push({x,y,vx:Math.cos(aa)*rnd(2,6),vy:Math.sin(aa)*rnd(2,6),life:rnd(8,18),max:18,c,k:'streak',rot:aa,sz:len});
+  }
+}
 function stepParticles(){
   for(let i=Match.particles.length-1;i>=0;i--){
     const p=Match.particles[i];
@@ -567,6 +591,8 @@ addEventListener('resize',resize);
 
 function drawFloor(){
   ctx.fillStyle='#0d121c'; ctx.fillRect(0,0,W,H);
+  const aura=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,650);
+  aura.addColorStop(0,'rgba(25,53,65,.42)');aura.addColorStop(.42,'rgba(9,18,28,.16)');aura.addColorStop(1,'rgba(0,0,0,.46)');ctx.fillStyle=aura;ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='#16202f'; ctx.lineWidth=2;
   for(let x=0;x<=W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
   for(let y=0;y<=H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
@@ -577,6 +603,9 @@ function drawFloor(){
   // center ring
   ctx.strokeStyle='#1d2a3c'; ctx.lineWidth=6;
   ctx.beginPath(); ctx.arc(W/2,H/2,240,0,7); ctx.stroke();
+  ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#4ed7e8';
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=W/2+Math.cos(a)*460,y=H/2+Math.sin(a)*330;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();}
+  ctx.restore();
 }
 function drawObstacles(){
   for(const o of Match.obstacles){
@@ -625,6 +654,9 @@ function drawRobot(rs, time){
   // damage glow
   ctx.shadowBlur = 18*(1-hpF)+6; ctx.shadowColor = hpF<0.35?'#ff4d5e':col;
   roundRect(-16,-16,32,32,8); ctx.stroke(); ctx.shadowBlur=0;
+  if(rs.st==='ATTACK'||rs.st==='FINISHER'||rs.st==='GRAPPLE'){
+    ctx.save();ctx.strokeStyle=rs.st==='FINISHER'?'#ff5a1f':col;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(0,0,30+Math.sin(time*.2)*3,0,7);ctx.stroke();ctx.restore();
+  }
   // dodge trail
   if(rs.dg){ ctx.globalAlpha=.3; ctx.fillStyle=col; roundRect(-24,-16,32,32,8); ctx.fill(); ctx.globalAlpha=1; }
   // arm + fist (orientation marker forward = +x)
@@ -669,7 +701,9 @@ function renderFrame(f, time){
   for(const p of f.fx){
     const al=p.l/p.m;
     ctx.globalAlpha=al;
-    if(p.k==='spark'){ ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,2.5*al+0.6,0,7); ctx.fill(); }
+    if(p.k==='spark'){ ctx.shadowBlur=10;ctx.shadowColor=p.c;ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,2.8*al+0.6,0,7); ctx.fill();ctx.shadowBlur=0; }
+    else if(p.k==='ring'){ctx.strokeStyle=p.c;ctx.lineWidth=Math.max(2,7*al);ctx.beginPath();ctx.arc(p.x,p.y,(1-al)*50*(p.sz||1)+8,0,7);ctx.stroke();}
+    else if(p.k==='streak'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);const g=ctx.createLinearGradient(0,0,p.sz||30,0);g.addColorStop(0,p.c);g.addColorStop(1,'transparent');ctx.strokeStyle=g;ctx.lineWidth=2.5*al;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(p.sz||30,0);ctx.stroke();ctx.restore();}
     else { ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot||0); ctx.fillStyle='#6d7a92';
            ctx.fillRect(-(p.sz||3)/2,-(p.sz||3)/2,p.sz||3,p.sz||3); ctx.restore(); }
     ctx.globalAlpha=1;
@@ -759,9 +793,21 @@ const roster=document.getElementById('roster'), timerEl=document.getElementById(
       logPanel=document.getElementById('log'), scrub=document.getElementById('scrub'),
       rTick=document.getElementById('rTick'), rPlay=document.getElementById('rPlay'),
       replayBar=document.getElementById('replayBar'), btnReplay=document.getElementById('btnReplay');
+const stage=document.getElementById('stage'), impactCall=document.getElementById('impactCall'), telemetryLine=document.getElementById('telemetryLine');
 if(innerWidth<821) logPanel.classList.add('hide');
 
+let impactTimer=0;
+function announceImpact(title,sub,flash){
+  impactCall.firstChild.textContent=title;
+  impactCall.querySelector('small').textContent=sub;
+  impactCall.classList.remove('show'); void impactCall.offsetWidth; impactCall.classList.add('show');
+  clearTimeout(impactTimer); impactTimer=setTimeout(()=>impactCall.classList.remove('show'),740);
+  if(flash){stage.classList.remove('flash');void stage.offsetWidth;stage.classList.add('flash');setTimeout(()=>stage.classList.remove('flash'),180);}
+}
+
 function syncRoster(f){
+  const active=f.rs.filter(r=>r.al).length;
+  telemetryLine.textContent=`${active} SIGNAL${active===1?'':'S'} · CORE LOAD ${Math.min(99,55+active*7)}%`;
   if(roster.children.length!==f.rs.length){
     roster.innerHTML=f.rs.map(()=>`<div class="card"><div class="nm"><b></b><span></span></div>
       <div class="sty"></div><div class="hp"><i></i></div></div>`).join('');
