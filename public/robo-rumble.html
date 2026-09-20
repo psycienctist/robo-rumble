@@ -759,6 +759,7 @@ const roster=document.getElementById('roster'), timerEl=document.getElementById(
       logPanel=document.getElementById('log'), scrub=document.getElementById('scrub'),
       rTick=document.getElementById('rTick'), rPlay=document.getElementById('rPlay'),
       replayBar=document.getElementById('replayBar'), btnReplay=document.getElementById('btnReplay');
+if(innerWidth<821) logPanel.classList.add('hide');
 
 function syncRoster(f){
   if(roster.children.length!==f.rs.length){
