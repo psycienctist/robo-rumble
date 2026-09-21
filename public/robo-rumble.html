@@ -412,11 +412,21 @@ function resolveAttack(r){
   const push = a.kind==='grapple'?9 : a.kind==='heavy'?5 : 1.8;
   t.vx+=Math.cos(ka)*push; t.vy+=Math.sin(ka)*push;
 
+  const heavyish = a.kind!=='light';
   sparks(t.x,t.y, a.kind==='light'?11:24, s.color);
   impactBurst(t.x,t.y,ka,a.kind==='light'?1:1.75,s.color);
-  if(dmg>=12) debris(t.x,t.y, 8);
+  dmgNumber(t.x,t.y,dmg,backstab||heavyish,backstab?'#ff5a1f':heavyish?'#ffd24a':'#e8f0f7');
+  // style-signature strike FX
+  const mid={x:(r.x+t.x)/2,y:(r.y+t.y)/2};
+  if(s.key==='KUNG_FU'){ arcSlash(r.x,r.y,ka,s.color,1.9,64); if(heavyish) arcSlash(r.x,r.y,ka,'#d7fbff',1.2,80); }
+  else if(s.key==='BOXER'){ arcSlash(mid.x,mid.y,ka,s.color,0.55,heavyish?74:44); shockwave(t.x,t.y,s.color,heavyish?1.5:0.8); }
+  else if(s.key==='WRESTLER'){ shockwave(t.x,t.y,s.color,heavyish?2.2:1.1); if(heavyish) scorch(t.x,t.y,34,'#0a0d14'); }
+  else if(s.key==='BRAWLER'){ shockwave(t.x,t.y,'#ff5a1f',heavyish?2.4:1.2); sparks(t.x,t.y,heavyish?26:10,'#ff8a3d'); smoke(t.x,t.y,heavyish?7:3,'#39251f'); }
+  else { arcSlash(mid.x,mid.y,ka,s.color,1.1,58); shockwave(t.x,t.y,s.color,heavyish?1.4:0.7); }
+  if(dmg>=12){ debris(t.x,t.y, 8); shards(t.x,t.y,heavyish?7:4,'#c3d0e4'); }
+  if(heavyish||backstab){ scorch(t.x+Math.cos(ka)*10,t.y+Math.sin(ka)*10, 22+dmg, '#05070c'); Match.hitstop=Math.max(Match.hitstop, backstab?4:3); }
   Camera.shake(a.kind==='light'?3.5:10);
-  announceImpact(a.kind==='grapple'?'STEEL SLAM':a.kind==='heavy'?'HEAVY IMPACT':backstab?'BACK STRIKE':'DIRECT HIT', `${r.name} // ${dmg} DAMAGE`, a.kind!=='light');
+  announceImpact(a.kind==='grapple'?'STEEL SLAM':a.kind==='heavy'?'HEAVY IMPACT':backstab?'BACK STRIKE':'DIRECT HIT', `${r.name} // ${dmg} DAMAGE`, heavyish);
   a.kind==='light'?Sound.hit():Sound.heavy();
 
   if(a.kind==='light' && r.comboLeft>0) r.comboLeft--;
