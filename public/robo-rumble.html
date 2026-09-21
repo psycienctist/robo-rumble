@@ -443,6 +443,10 @@ function resolveAttack(r){
     Camera.shake(16); Camera.punch(); Sound.ko();
     debris(t.x,t.y,40); sparks(t.x,t.y,36,'#ffd24a');
     impactBurst(t.x,t.y,ka,3,'#ff5a1f');
+    shards(t.x,t.y,16,'#d7e3f5'); smoke(t.x,t.y,14,'#1c232f');
+    shockwave(t.x,t.y,'#ff5a1f',3.2); shockwave(t.x,t.y,'#ffd24a',2.2);
+    scorch(t.x,t.y,64,'#03050a');
+    Match.hitstop=Math.max(Match.hitstop,8); Match.timescale=0.35;
     announceImpact('KNOCKOUT', `${r.name} FINISHES ${t.name}`, true);
     Log.event('ko', r, `${s.label}: FINISHING BLOW — ${t.name} (${t.style.label}) is disabled`,
       {target:t, action:'finisher', outcome:'KO', dmg, hpBefore, hpAfter:0, myHp});
