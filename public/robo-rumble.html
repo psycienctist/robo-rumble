@@ -228,13 +228,14 @@ class Robot{
 /* ------------------------------ MATCH ----------------------------------- */
 const Match = {
   robots:[], obstacles:[], tick:0, phase:'IDLE', // IDLE | INTRO | FIGHT | VICTORY
-  winner:null, particles:[], introT:0, endT:0,
+  winner:null, particles:[], decals:[], introT:0, endT:0, hitstop:0, timescale:1,
 };
 
 function spawnMatch(styleKeys){
   uid=0; Log.reset(); Recorder.reset();
   Match.obstacles = makeObstacles();
-  Match.robots=[]; Match.particles=[]; Match.tick=0; Match.winner=null;
+  Match.robots=[]; Match.particles=[]; Match.decals=[]; Match.tick=0; Match.winner=null;
+  Match.hitstop=0; Match.timescale=1;
   Match.phase='INTRO'; Match.introT=0; Match.endT=0;
   const n = styleKeys.length;
   const names = NAMES.slice().sort(()=>Math.random()-.5);
