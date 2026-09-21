@@ -748,6 +748,11 @@ const Replay = { on:false, idx:0, playing:true };
 
 function stepSim(){
   Match.tick++;
+  if(Match.hitstop>0){                 // arcade hit-stop: freeze action, keep recording
+    Match.hitstop--;
+    Camera.update(); Recorder.capture();
+    return;
+  }
   for(const r of Match.robots){
     if(!r.alive) continue;
     r.stats.states[r.state]=(r.stats.states[r.state]||0)+1;
