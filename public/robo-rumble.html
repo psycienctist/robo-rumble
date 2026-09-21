@@ -538,9 +538,11 @@ const Camera = {
     let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
     for(const r of pts){minX=Math.min(minX,r.x);maxX=Math.max(maxX,r.x);minY=Math.min(minY,r.y);maxY=Math.max(maxY,r.y);}
     const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
-    const pad=280;
+    // Wider framing at battle start so every bot is on screen from the bell.
+    const intro = Match.phase==='INTRO';
+    const pad = intro ? 460 : 280;
     const zx=cv.width/(maxX-minX+pad), zy=cv.height/(maxY-minY+pad);
-    let z=clamp(Math.min(zx,zy),0.45,1.6);
+    let z=clamp(Math.min(zx,zy), intro?0.4:0.45, intro?1.25:1.6);
     if(live.length===1) z=Math.min(z,1.1);
     const k = instant?1:0.06;
     this.x+=(cx-this.x)*k; this.y+=(cy-this.y)*k; this.z+=(z*(this.tz)-this.z)*k;
