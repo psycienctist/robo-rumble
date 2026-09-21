@@ -550,7 +550,8 @@ const Recorder = {
     this.frames.push({
       t: Match.tick,
       cam: Camera.params(),
-      fx: Match.particles.map(p=>({x:p.x,y:p.y,c:p.c,k:p.k,l:p.life,m:p.max,sz:p.sz,rot:p.rot})),
+      fx: Match.particles.map(p=>({x:p.x,y:p.y,c:p.c,k:p.k,l:p.life,m:p.max,sz:p.sz,rot:p.rot,sp:p.sp,txt:p.txt})),
+      dc: Match.decals.map(d=>({x:d.x,y:d.y,r:d.r,c:d.c,l:d.life,m:d.max})),
       rs: Match.robots.map(r=>({
         x:+r.x.toFixed(1), y:+r.y.toFixed(1), a:+r.a.toFixed(3), hp:r.hp, hpMax:r.hpMax,
         st:r.state, al:r.alive, nm:r.name, sk:r.style.key, str:r.stride,
