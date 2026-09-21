@@ -490,6 +490,14 @@ function shards(x,y,n,c){ for(let i=0;i<n;i++){const a=rnd(0,7),s=rnd(3,8);
   Match.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(24,44),max:44,c:c||'#b9c6da',k:'shard',rot:rnd(0,6),vr:rnd(-.45,.45),sz:rnd(4,9)});}}
 function smoke(x,y,n,c){ for(let i=0;i<n;i++){const a=rnd(0,7),s=rnd(.2,1.1);
   Match.particles.push({x:x+rnd(-8,8),y:y+rnd(-8,8),vx:Math.cos(a)*s,vy:Math.sin(a)*s-0.5,life:rnd(30,60),max:60,c:c||'#2a3242',k:'smoke',sz:rnd(6,14)});}}
+function impactBurst(x,y,a,power,c){
+  Match.particles.push({x,y,vx:0,vy:0,life:16,max:16,c:c||'#ff5a1f',k:'ring',sz:power||1});
+  for(let i=0;i<Math.round(6*(power||1));i++){
+    const ang=a+rnd(-1.1,1.1),s=rnd(3,9)*(power||1);
+    Match.particles.push({x,y,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,life:rnd(10,20),max:20,
+      c:c||'#ff5a1f',k:'streak',rot:ang,sz:rnd(18,42)*(power||1)});
+  }
+}
 function arcSlash(x,y,a,c,spread,radius){
   Match.particles.push({x,y,life:14,max:14,c,k:'arc',rot:a,sz:radius||52,sp:spread||1.5});
 }
