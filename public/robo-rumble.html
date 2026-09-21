@@ -947,7 +947,9 @@ function loop(now){
     return;
   }
   if(Match.phase==='FIGHT'){
-    acc+=dt;
+    acc+=dt*Match.timescale;
+    Match.timescale += (1-Match.timescale)*0.012;   // ease out of KO slow-motion
+    if(Match.timescale>0.995) Match.timescale=1;
     let guard=0;
     while(acc>=TICK && guard++<6 && Match.phase==='FIGHT'){ acc-=TICK; stepSim(); }
     timerEl.textContent=fmtTime(Match.tick);
