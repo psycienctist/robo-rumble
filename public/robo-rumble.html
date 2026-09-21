@@ -650,6 +650,103 @@ function drawObstacles(){
     ctx.restore();
   }
 }
+/* ---- per-style chassis painters (local space: forward = +x) ---- */
+function paintKungFu(col,hpF,step,armExt,atk,time){
+  // sleek aerodynamic shell
+  ctx.fillStyle='#212a3a';
+  ctx.save();ctx.rotate(step*0.12);
+  ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-6,-15);ctx.lineTo(-16,0);ctx.lineTo(-6,15);ctx.closePath();ctx.fill();
+  ctx.restore();
+  bodyShell(col,hpF,-14,-13,28,26,6);
+  // twin mantis scythes
+  const sw = atk>=0 ? (atk<0.45? -0.8*(atk/0.45) : atk<0.6? 1.5 : 1.5*(1-(atk-0.6)/0.4)) : Math.sin(time*0.09)*0.12;
+  for(const side of [-1,1]){
+    ctx.save(); ctx.translate(6,side*11); ctx.rotate(side*(0.5 - sw));
+    ctx.strokeStyle=col; ctx.lineWidth=3.5; ctx.shadowBlur=12; ctx.shadowColor=col;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(16,side*3,26,side*-6); ctx.stroke();
+    ctx.shadowBlur=0; ctx.restore();
+  }
+}
+function paintWrestler(col,hpF,step,armExt,atk){
+  // heavy tracks
+  ctx.fillStyle='#1c2431';
+  for(const s of [-1,1]){
+    ctx.fillRect(-16,s===-1?-22:10,32,12);
+    ctx.fillStyle='#39455a';
+    for(let i=0;i<5;i++) ctx.fillRect(-15+((i*7+ (step*6))%30), s===-1?-21:11, 3,10);
+    ctx.fillStyle='#1c2431';
+  }
+  bodyShell(col,hpF,-15,-14,30,28,4);
+  // pincer clamps
+  const open = atk>=0 ? (atk<0.45? 0.75 : 0.06) : 0.45;
+  for(const s of [-1,1]){
+    ctx.save(); ctx.translate(13,s*8); ctx.rotate(s*open);
+    ctx.strokeStyle='#d6dfee'; ctx.lineWidth=5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(14+armExt*0.5,0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14+armExt*0.5,0); ctx.lineTo(20+armExt*0.5,s*-6); ctx.stroke();
+    ctx.restore();
+  }
+}
+function paintBoxer(col,hpF,step,armExt,atk){
+  ctx.fillStyle='#232c3c';
+  ctx.fillRect(-13,-19+step*4,11,11); ctx.fillRect(-13,8-step*4,11,11);
+  bodyShell(col,hpF,-14,-14,28,28,9);
+  // shoulder guards
+  ctx.fillStyle='#39455a';
+  ctx.beginPath();ctx.arc(0,-15,7,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(0,15,7,0,7);ctx.fill();
+  // dual gloves — lead punches, rear guards
+  const lead = armExt, rear = Math.max(-4, -armExt*0.35);
+  glove(14+lead,-8,col); glove(10+rear,9,col);
+  if(atk>=0.45&&atk<0.62){ ctx.fillStyle='rgba(255,230,160,.9)'; ctx.beginPath(); ctx.arc(26+lead,-8,12,0,7); ctx.fill(); }
+}
+function paintBrawler(col,hpF,step,armExt,atk,time){
+  ctx.fillStyle='#2a1f22';
+  ctx.fillRect(-15,-20+step*5,12,12); ctx.fillRect(-15,8-step*5,12,12);
+  // spikes
+  ctx.fillStyle='#8e9bb0';
+  for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(-16,i*9-4); ctx.lineTo(-25,i*9); ctx.lineTo(-16,i*9+4); ctx.closePath(); ctx.fill(); }
+  bodyShell(col,hpF,-16,-16,32,32,3);
+  // hydraulic drill arm
+  ctx.save(); ctx.translate(12+armExt*0.6,2); ctx.rotate(Math.sin(time*0.5)*0.06);
+  ctx.fillStyle='#b8c3d4';
+  ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(22,-3); ctx.lineTo(22,3); ctx.lineTo(0,8); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#5d6a80'; ctx.lineWidth=1.5;
+  for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(4+i*5,-7+i); ctx.lineTo(4+i*5,7-i); ctx.stroke(); }
+  if(atk>=0.45&&atk<0.62){ ctx.fillStyle='rgba(255,140,60,.85)'; ctx.beginPath(); ctx.arc(28,0,13,0,7); ctx.fill(); }
+  ctx.restore();
+}
+function paintMartial(col,hpF,step,armExt,atk,time){
+  ctx.fillStyle='#1f2b2a';
+  ctx.fillRect(-13,-18+step*4,11,11); ctx.fillRect(-13,7-step*4,11,11);
+  // angular cyber shell
+  ctx.fillStyle='#22303a';
+  ctx.beginPath();ctx.moveTo(16,-6);ctx.lineTo(16,6);ctx.lineTo(-4,16);ctx.lineTo(-16,0);ctx.lineTo(-4,-16);ctx.closePath();ctx.fill();
+  bodyShell(col,hpF,-12,-12,24,24,5);
+  // energy tonfas
+  for(const s of [-1,1]){
+    ctx.save(); ctx.translate(4,s*12); ctx.rotate(s*(0.3) + (s>0?armExt*0.02:-armExt*0.01));
+    ctx.strokeStyle=col; ctx.lineWidth=3; ctx.shadowBlur=14; ctx.shadowColor=col;
+    ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(18+ (s>0?armExt:0),0); ctx.stroke();
+    ctx.shadowBlur=0; ctx.restore();
+  }
+  if(atk<0){ // counter-stance shield shimmer
+    ctx.save(); ctx.globalAlpha=.25+0.12*Math.sin(time*0.2); ctx.strokeStyle=col; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(4,0,22,-1.1,1.1); ctx.stroke(); ctx.restore();
+  }
+}
+function glove(x,y,col){
+  ctx.fillStyle='#e6edf9'; ctx.beginPath(); ctx.arc(x,y,7,0,7); ctx.fill();
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,3.2,0,7); ctx.fill();
+}
+function bodyShell(col,hpF,x,y,w,h,r){
+  ctx.fillStyle=col; ctx.globalAlpha=0.6+0.4*hpF;
+  roundRect(x,y,w,h,r); ctx.fill(); ctx.globalAlpha=1;
+  ctx.strokeStyle='#0b0e14'; ctx.lineWidth=2; roundRect(x,y,w,h,r); ctx.stroke();
+  ctx.shadowBlur=18*(1-hpF)+6; ctx.shadowColor=hpF<0.35?'#ff4d5e':col;
+  roundRect(x,y,w,h,r); ctx.stroke(); ctx.shadowBlur=0;
+}
+
 function drawRobot(rs, time){
   const S=STYLES[rs.sk], col=S.color;
   ctx.save(); ctx.translate(rs.x,rs.y);
@@ -671,34 +768,22 @@ function drawRobot(rs, time){
     else { armExt=26*(1-(atk-0.6)/0.4); tilt=0.22*(1-(atk-0.6)/0.4);} // follow-through
   }
   ctx.rotate(tilt*0.35);
-  // legs / treads
-  ctx.fillStyle='#2b3547';
-  ctx.fillRect(-14, -18+step*4, 12, 12);
-  ctx.fillRect(-14,  6-step*4, 12, 12);
-  // body
-  ctx.translate(0,bob);
-  ctx.fillStyle = rs.hu>0 ? '#ffffff' : col;
   const hpF = rs.hp/rs.hpMax;
-  ctx.globalAlpha = 0.55+0.45*hpF;
-  roundRect(-16,-16,32,32,8); ctx.fill();
-  ctx.globalAlpha=1;
-  ctx.strokeStyle='#0b0e14'; ctx.lineWidth=2; roundRect(-16,-16,32,32,8); ctx.stroke();
-  // damage glow
-  ctx.shadowBlur = 18*(1-hpF)+6; ctx.shadowColor = hpF<0.35?'#ff4d5e':col;
-  roundRect(-16,-16,32,32,8); ctx.stroke(); ctx.shadowBlur=0;
+  // dodge after-image
+  if(rs.dg){ ctx.globalAlpha=.3; ctx.fillStyle=col; roundRect(-26,-16,32,32,8); ctx.fill(); ctx.globalAlpha=1; }
+  ctx.translate(0,bob);
   if(rs.st==='ATTACK'||rs.st==='FINISHER'||rs.st==='GRAPPLE'){
-    ctx.save();ctx.strokeStyle=rs.st==='FINISHER'?'#ff5a1f':col;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(0,0,30+Math.sin(time*.2)*3,0,7);ctx.stroke();ctx.restore();
+    ctx.save();ctx.strokeStyle=rs.st==='FINISHER'?'#ff5a1f':col;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(0,0,32+Math.sin(time*.2)*3,0,7);ctx.stroke();ctx.restore();
   }
-  // dodge trail
-  if(rs.dg){ ctx.globalAlpha=.3; ctx.fillStyle=col; roundRect(-24,-16,32,32,8); ctx.fill(); ctx.globalAlpha=1; }
-  // arm + fist (orientation marker forward = +x)
-  ctx.fillStyle='#e6edf9';
-  ctx.fillRect(10, -6+Math.sin(time*0.1)*1, 8+armExt, 5);
-  ctx.beginPath(); ctx.arc(18+armExt, -3.5, 6, 0, 7); ctx.fill();
-  if(atk>=0.45 && atk<0.62){  // muzzle-flash style impact flare
-    ctx.fillStyle='rgba(255,220,120,.85)';
-    ctx.beginPath(); ctx.arc(30+armExt,-3,11,0,7); ctx.fill();
-  }
+  ctx.save();
+  if(rs.hu>0){ ctx.filter='brightness(2.6) saturate(0)'; }   // arcade hit flash
+  if(rs.sk==='KUNG_FU') paintKungFu(col,hpF,step,armExt,atk,time);
+  else if(rs.sk==='WRESTLER') paintWrestler(col,hpF,step,armExt,atk);
+  else if(rs.sk==='BOXER') paintBoxer(col,hpF,step,armExt,atk);
+  else if(rs.sk==='BRAWLER') paintBrawler(col,hpF,step,armExt,atk,time);
+  else paintMartial(col,hpF,step,armExt,atk,time);
+  ctx.filter='none';
+  ctx.restore();
   // head / sensor
   ctx.fillStyle='#0b0e14'; ctx.beginPath(); ctx.arc(6,0,7,0,7); ctx.fill();
   ctx.fillStyle = hpF<0.35?'#ff4d5e':'#9ff'; ctx.beginPath(); ctx.arc(9,0,3,0,7); ctx.fill();
