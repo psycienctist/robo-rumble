@@ -770,6 +770,10 @@ function stepSim(){
       }
     } else think(r);
     act(r);
+    // critical-damage venting
+    const hpF=r.hp/r.hpMax;
+    if(hpF<0.35 && Match.tick%6===0) smoke(r.x,r.y-6,1,'#242c3a');
+    if(hpF<0.22 && Math.random()<0.18) sparks(r.x+rnd(-12,12),r.y+rnd(-12,12),2,'#8fe9ff');
   }
   for(const r of Match.robots) if(r.alive) physics(r);
   stepParticles();
