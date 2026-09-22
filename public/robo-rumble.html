@@ -280,7 +280,7 @@ function spawnMatch(squad){
   Match.phase='INTRO'; Match.introT=0; Match.endT=0;
   const n = styleKeys.length;
   const names = NAMES.slice().sort(()=>Math.random()-.5);
-  const teamACount=Math.ceil(n/2), teamBCount=n-teamACount;
+  const teamACount=squad.A.length, teamBCount=squad.B.length;
   styleKeys.forEach((k,i)=>{
     const team=i<teamACount?'A':'B';
     const slot=team==='A'?i:i-teamACount;
