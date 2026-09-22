@@ -271,7 +271,8 @@ const Match = {
   winner:null, particles:[], decals:[], introT:0, endT:0, hitstop:0, timescale:1,
 };
 
-function spawnMatch(styleKeys){
+function spawnMatch(squad){
+  const styleKeys=[...squad.A,...squad.B];
   uid=0; Log.reset(); Recorder.reset();
   Match.obstacles = makeObstacles();
   Match.robots=[]; Match.particles=[]; Match.decals=[]; Match.tick=0; Match.winner=null;
