@@ -131,6 +131,28 @@
         <button id="rExit">Exit Replay</button>
       </div>
     </div>
+    <div id="builder" class="hide">
+      <h2>BUILD YOUR <em>SQUADS</em></h2>
+      <div class="hint">Pick fighters for each team · 1–4 per side · tap a fighter to remove</div>
+      <div class="bd-teams">
+        <div class="bd-team" id="bdA" style="--tcol:#4ed7e8">
+          <h3>Team A <span class="cnt" id="bdACnt"></span></h3>
+          <div class="bd-slots" id="bdASlots"></div>
+          <div class="bd-add" id="bdAAdd"></div>
+        </div>
+        <div class="bd-team" id="bdB" style="--tcol:#ff5a1f">
+          <h3>Team B <span class="cnt" id="bdBCnt"></span></h3>
+          <div class="bd-slots" id="bdBSlots"></div>
+          <div class="bd-add" id="bdBAdd"></div>
+        </div>
+      </div>
+      <div class="bd-actions">
+        <button id="bdStart">Start Battle</button>
+        <button id="bdRandom">Surprise Me</button>
+        <button id="bdClear">Clear</button>
+        <button id="bdCancel">Cancel</button>
+      </div>
+    </div>
   </div>
   <aside id="log">
     <h2>COMBAT FEED</h2>
