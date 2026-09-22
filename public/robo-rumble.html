@@ -72,7 +72,27 @@
    #impactCall small{display:block;margin-top:8px;color:var(--cool);font:700 9px/1 "JetBrains Mono",monospace;letter-spacing:3px;text-shadow:0 0 10px var(--cool)}
    #stage.flash:after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--txt);animation:arenaFlash .16s ease-out forwards;mix-blend-mode:screen}
   .frame-corner{position:absolute;width:26px;height:26px;z-index:4;pointer-events:none}.tl{top:10px;left:10px;border-top:2px solid var(--hot);border-left:2px solid var(--hot)}.tr{top:10px;right:10px;border-top:2px solid var(--line);border-right:2px solid var(--line)}.bl{bottom:10px;left:10px;border-bottom:2px solid var(--line);border-left:2px solid var(--line)}.br{bottom:10px;right:10px;border-bottom:2px solid var(--hot);border-right:2px solid var(--hot)}
-  @keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+   /* ---- team builder ---- */
+   #builder{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:radial-gradient(circle,rgba(7,9,13,.92),rgba(7,9,13,.98));pointer-events:auto;overflow:auto}
+   #builder.hide{display:none}
+   #builder h2{margin:0;font:italic 700 clamp(26px,4vw,44px)/1 "Chakra Petch",sans-serif;letter-spacing:0}
+   #builder h2 em{color:var(--hot);font-style:italic}
+   #builder .hint{color:var(--dim);font:700 9px/1.4 "JetBrains Mono",monospace;letter-spacing:1.4px;text-transform:uppercase;text-align:center}
+   .bd-teams{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(860px,100%)}
+   .bd-team{background:var(--panel-glass);border:1px solid var(--line);border-top:2px solid var(--tcol);padding:12px}
+   .bd-team h3{margin:0 0 4px;font:700 12px/1 "Chakra Petch",sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--tcol)}
+   .bd-team .cnt{color:var(--dim);font:700 8px/1 "JetBrains Mono",monospace;letter-spacing:1.2px}
+   .bd-slots{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin:9px 0}
+   .chip{display:flex;align-items:center;gap:6px;background:#12171f;border:1px solid var(--line);border-left:3px solid var(--c);padding:5px 7px;font:700 9px/1 "Chakra Petch",sans-serif;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
+   .chip:hover{border-color:var(--bad)}
+   .chip b{color:var(--txt)} .chip i{color:var(--bad);font-style:normal;font-size:11px;line-height:1}
+   .bd-empty{color:var(--dim);font:700 9px/1.6 "JetBrains Mono",monospace;letter-spacing:1px}
+   .bd-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:5px}
+   .bd-add button{text-align:left;border-left:3px solid var(--c);padding:6px 7px;font-size:9px}
+   .bd-add button small{display:block;color:var(--dim);font:400 8px/1.3 "JetBrains Mono",monospace;letter-spacing:0;text-transform:none;margin-top:2px}
+   .bd-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+   #bdStart{background:var(--hot);border-color:var(--hot);color:#07090d;padding:10px 22px;font-size:12px}
+   @keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
    @keyframes impactCall{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8) skewX(-8deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(.92) skewX(-8deg)}28%{transform:translate(-50%,-50%) scale(1.03) skewX(-8deg)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1) skewX(-8deg)}}
    @keyframes arenaFlash{from{opacity:.34}to{opacity:0}}
   @media(max-width:820px){
