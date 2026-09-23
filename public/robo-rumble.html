@@ -200,6 +200,7 @@
 
 /* ------------------------------ CONFIG ---------------------------------- */
 const W = 1500, H = 1000;            // world size
+const CAGE = {x0:60, y0:60, x1:W-60, y1:H-60};  // steel cage perimeter — fighters stay inside
 const TICK = 1000 / 60;              // fixed timestep
 const MATCH_LIMIT = 90 * 60;         // ticks (90s)
 
@@ -529,11 +530,14 @@ function physics(r){
   r.x+=r.vx; r.y+=r.vy;
   r.stride += sp*0.22;
 
-  // walls
+  // cage walls — fighters are fenced in, hard slams spark off the fence
   const m=r.r+6;
+  const x0=CAGE.x0+m, x1=CAGE.x1-m, y0=CAGE.y0+m, y1=CAGE.y1-m;
   let pinned=false;
-  if(r.x<m){r.x=m;r.vx*=-0.3;pinned=true;} if(r.x>W-m){r.x=W-m;r.vx*=-0.3;pinned=true;}
-  if(r.y<m){r.y=m;r.vy*=-0.3;pinned=true;} if(r.y>H-m){r.y=H-m;r.vy*=-0.3;pinned=true;}
+  const slam=Math.hypot(r.vx,r.vy);
+  if(r.x<x0){r.x=x0;r.vx*=-0.3;pinned=true;} if(r.x>x1){r.x=x1;r.vx*=-0.3;pinned=true;}
+  if(r.y<y0){r.y=y0;r.vy*=-0.3;pinned=true;} if(r.y>y1){r.y=y1;r.vy*=-0.3;pinned=true;}
+  if(pinned && slam>5) sparks(r.x,r.y,4,'#8fe9ff');
   r.pinned=pinned;
 
   // obstacles
