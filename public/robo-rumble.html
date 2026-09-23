@@ -200,6 +200,7 @@
 
 /* ------------------------------ CONFIG ---------------------------------- */
 const W = 1500, H = 1000;            // world size
+const CAGE = {x0:60, y0:60, x1:W-60, y1:H-60};  // steel cage perimeter — fighters stay inside
 const TICK = 1000 / 60;              // fixed timestep
 const MATCH_LIMIT = 90 * 60;         // ticks (90s)
 
@@ -529,11 +530,14 @@ function physics(r){
   r.x+=r.vx; r.y+=r.vy;
   r.stride += sp*0.22;
 
-  // walls
+  // cage walls — fighters are fenced in, hard slams spark off the fence
   const m=r.r+6;
+  const x0=CAGE.x0+m, x1=CAGE.x1-m, y0=CAGE.y0+m, y1=CAGE.y1-m;
   let pinned=false;
-  if(r.x<m){r.x=m;r.vx*=-0.3;pinned=true;} if(r.x>W-m){r.x=W-m;r.vx*=-0.3;pinned=true;}
-  if(r.y<m){r.y=m;r.vy*=-0.3;pinned=true;} if(r.y>H-m){r.y=H-m;r.vy*=-0.3;pinned=true;}
+  const slam=Math.hypot(r.vx,r.vy);
+  if(r.x<x0){r.x=x0;r.vx*=-0.3;pinned=true;} if(r.x>x1){r.x=x1;r.vx*=-0.3;pinned=true;}
+  if(r.y<y0){r.y=y0;r.vy*=-0.3;pinned=true;} if(r.y>y1){r.y=y1;r.vy*=-0.3;pinned=true;}
+  if(pinned && slam>5) sparks(r.x,r.y,4,'#8fe9ff');
   r.pinned=pinned;
 
   // obstacles
@@ -715,6 +719,32 @@ function drawFloor(){
   ctx.beginPath(); ctx.arc(W/2,H/2,240,0,7); ctx.stroke();
   ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#4ed7e8';
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=W/2+Math.cos(a)*460,y=H/2+Math.sin(a)*330;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();}
+  ctx.restore();
+}
+function drawCage(){
+  const {x0,y0,x1,y1}=CAGE, w=x1-x0, h=y1-y0;
+  ctx.save();
+  // danger mat outside the fence
+  ctx.strokeStyle='rgba(255,90,31,.16)'; ctx.lineWidth=26;
+  ctx.strokeRect(x0-16,y0-16,w+32,h+32);
+  // chain-link mesh
+  ctx.strokeStyle='rgba(78,215,232,.07)'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  for(let x=x0-h;x<x1;x+=34){ ctx.moveTo(Math.max(x,x0),x<x0?y0+(x0-x):y0); ctx.lineTo(Math.min(x+h,x1),x+h>x1?y1-(x+h-x1):y1); }
+  for(let x=x0;x<x1+h;x+=34){ ctx.moveTo(Math.max(x,x0),x+h>x1?y0+(x+h-x1):y0+h); ctx.lineTo(Math.min(x+h,x1),x<x0?y1-(x0-x):y0); }
+  ctx.stroke();
+  // frame rails
+  ctx.strokeStyle='#2c3a52'; ctx.lineWidth=10; ctx.strokeRect(x0,y0,w,h);
+  ctx.strokeStyle='#4ed7e8'; ctx.lineWidth=2; ctx.globalAlpha=.8; ctx.strokeRect(x0,y0,w,h); ctx.globalAlpha=1;
+  // posts + warning lights
+  const posts=[[x0,y0],[x1,y0],[x0,y1],[x1,y1],[x0+w/2,y0],[x0+w/2,y1],[x0,y0+h/2],[x1,y0+h/2]];
+  const blink=(Math.floor(Match.tick/30)%2)===0;
+  for(const [px,py] of posts){
+    ctx.fillStyle='#101823'; ctx.beginPath(); ctx.arc(px,py,9,0,7); ctx.fill();
+    ctx.strokeStyle='#46587a'; ctx.lineWidth=2.5; ctx.stroke();
+    if(blink){ ctx.fillStyle='#ff5a1f'; ctx.shadowColor='#ff5a1f'; ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.arc(px,py,3.2,0,7); ctx.fill(); ctx.shadowBlur=0; }
+  }
   ctx.restore();
 }
 function drawObstacles(){
@@ -901,6 +931,7 @@ function renderFrame(f, time){
     g.addColorStop(0,`rgba(3,5,10,${a})`); g.addColorStop(0.6,`rgba(10,14,22,${a*0.5})`); g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,7); ctx.fill();
   }
+  drawCage();
   drawObstacles();
   for(const rs of f.rs) if(!rs.al) drawRobot(rs,time);
   for(const rs of f.rs) if(rs.al) drawRobot(rs,time);
