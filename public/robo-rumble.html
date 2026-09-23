@@ -1137,6 +1137,41 @@ document.getElementById('bdStart').onclick=()=>{ closeBuilder(); newMatch(draft)
 document.getElementById('bdRandom').onclick=()=>{ draft=randomSquad(); renderBuilder(); };
 document.getElementById('bdClear').onclick=()=>{ draft={A:[],B:[]}; renderBuilder(); };
 document.getElementById('bdCancel').onclick=closeBuilder;
+
+/* -------------------------- SAVED SQUAD PRESETS ------------------------- */
+const SQUADS_KEY='robo-rumble.squads.v1';
+function loadSquads(){ try{ const v=JSON.parse(localStorage.getItem(SQUADS_KEY)); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function storeSquads(list){ try{ localStorage.setItem(SQUADS_KEY,JSON.stringify(list)); }catch(e){} }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function squadSummary(sq){
+  const fmt=list=>list.map(k=>STYLES[k]?STYLES[k].label:'?').join('+')||'—';
+  return `A ${fmt(sq.A)} · B ${fmt(sq.B)}`;
+}
+const bdSavedList=document.getElementById('bdSavedList');
+function renderSaved(){
+  const list=loadSquads();
+  bdSavedList.innerHTML=list.length
+    ? list.map((s,i)=>`<div class="bd-preset">
+        <span class="pnm" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}<span class="proster">${escapeHtml(squadSummary(s.squad))}</span></span>
+        <button class="pload" data-i="${i}">Load</button>
+        <button class="pdel" data-i="${i}" aria-label="Delete ${escapeHtml(s.name)}">×</button>
+      </div>`).join('')
+    : `<div class="bd-none">No saved squads yet — build both teams, name it, then Save Squad.</div>`;
+}
+document.getElementById('bdSave').onclick=()=>{
+  const input=document.getElementById('bdName');
+  const name=(input.value||'').trim()||`Squad ${loadSquads().length+1}`;
+  const list=loadSquads().filter(s=>s.name.toLowerCase()!==name.toLowerCase());
+  list.unshift({name,squad:{A:[...draft.A],B:[...draft.B]}});
+  storeSquads(list); input.value=''; renderSaved();
+};
+bdSavedList.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const i=+b.dataset.i, list=loadSquads(); if(!list[i]) return;
+  if(b.classList.contains('pdel')){ list.splice(i,1); storeSquads(list); renderSaved(); }
+  else { const sq=list[i].squad; draft={A:[...sq.A],B:[...sq.B]}; renderBuilder(); }
+});
+renderSaved();
 document.getElementById('btnNew').onclick=openBuilder;
 document.getElementById('btnRematch').onclick=()=>newMatch();
 document.getElementById('btnRand').onclick=()=>newMatch(randomSquad());
