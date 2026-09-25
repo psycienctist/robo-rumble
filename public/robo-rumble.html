@@ -607,8 +607,6 @@ function impactBurst(x,y,a,power,c){
     Match.particles.push({x,y,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,life:rnd(10,20),max:20,
       c:c||'#ff5a1f',k:'streak',rot:ang,sz:rnd(18,42)*(power||1)});
   }
- function midpointX(a,b){return (a.x+b.x)/2;}
- function midpointY(a,b){return (a.y+b.y)/2;}
 }
 function arcSlash(x,y,a,c,spread,radius){
   Match.particles.push({x,y,life:14,max:14,c,k:'arc',rot:a,sz:radius||52,sp:spread||1.5});
