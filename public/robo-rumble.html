@@ -663,8 +663,10 @@ const Camera = {
      // Never let a delayed camera move or a dramatic zoom punch crop a fighter.
      this.z=Math.min(this.z+(z*this.tz-this.z)*k,fit);
      const visibleW=cv.clientWidth/this.z, visibleH=cv.clientHeight/this.z;
-     this.x=clamp(this.x,maxX+75-visibleW/2,minX-75+visibleW/2);
-     this.y=clamp(this.y,maxY+75-visibleH/2,minY-75+visibleH/2);
+     const left=maxX+75-visibleW/2, right=minX-75+visibleW/2;
+     const top=maxY+75-visibleH/2, bottom=minY-75+visibleH/2;
+     this.x=left<=right?clamp(this.x,left,right):cx;
+     this.y=top<=bottom?clamp(this.y,top,bottom):cy;
     this.tz += (1-this.tz)*0.05;
     this.shakeAmt*=0.88;
   },
