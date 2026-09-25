@@ -518,7 +518,7 @@ function resolveAttack(r){
    impactBurst(t.x,t.y,ka,a.kind==='light'?1.35:2.1,s.color);
    // Brilliant contact core and directional speed slash make even light jabs readable on a phone.
    Match.particles.push({x:t.x,y:t.y,life:10,max:10,k:'flare',c:'#e8f0f7',rot:ka,sz:heavyish?1.7:1.15});
-   arcSlash(midpointX(r,t),midpointY(r,t),ka,s.color,0.65,heavyish?68:48);
+   arcSlash((r.x+t.x)/2,(r.y+t.y)/2,ka,s.color,0.65,heavyish?68:48);
   dmgNumber(t.x,t.y,dmg,backstab||heavyish,backstab?'#ff5a1f':heavyish?'#ffd24a':'#e8f0f7');
   // style-signature strike FX
   const mid={x:(r.x+t.x)/2,y:(r.y+t.y)/2};
