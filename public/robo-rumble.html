@@ -447,6 +447,14 @@ function startAttack(r,t){
 }
 
 /* ------------------------------ COMBAT ---------------------------------- */
+const TEAM_COMBOS={
+  'BOXER+BOXER':'DOUBLE KNOCKOUT CROSS','BOXER+BRAWLER':'HAMMER & ANVIL','BOXER+KUNG_FU':'FLURRY RELAY',
+  'BOXER+MARTIAL':'COUNTER CASCADE','BOXER+WRESTLER':'SUPLEX UPPERCUT','BRAWLER+BRAWLER':'WRECKING CREW',
+  'BRAWLER+KUNG_FU':'DRILL TYPHOON','BRAWLER+MARTIAL':'SHIELD BREAKER','BRAWLER+WRESTLER':'TANDEM PILEDRIVER',
+  'KUNG_FU+KUNG_FU':'TWIN MANTIS STORM','KUNG_FU+MARTIAL':'DRAGON PINCER','KUNG_FU+WRESTLER':'SKY DROP SLAM',
+  'MARTIAL+MARTIAL':'MIRROR STRIKE','MARTIAL+WRESTLER':'IRON LOCK DRIVE','WRESTLER+WRESTLER':'DOUBLE POWERBOMB'};
+function teamComboName(a,b){ const k=[a,b].sort().join('+'); return TEAM_COMBOS[k]||'PINCER STRIKE'; }
+
 function resolveAttack(r){
   const a=r.atk, t=a.victim, s=r.style;
   if(!t||!t.alive){ a.resolved=true; return; }
@@ -472,6 +480,28 @@ function resolveAttack(r){
   if(backstab) dmg*=1.5;
   dmg = Math.round(dmg*rnd(0.85,1.15));
 
+  // ---- TEAM COMBO: a teammate struck this same target moments ago ----
+  const lh=t.lastHit, partner = lh && lh.by!==r && lh.by.alive && lh.by.team===r.team && Match.tick-lh.tick<=50 ? lh.by : null;
+  let combo=null;
+  if(partner){
+    combo = teamComboName(partner.style.key, s.key);
+    const bonus = Math.round(dmg*0.6)+6;
+    dmg += bonus;
+    r.stats.combos=(r.stats.combos||0)+1; partner.stats.combos=(partner.stats.combos||0)+1;
+    const ka0=angTo(r,t);
+    // tether beam between partners through the victim
+    for(let i=0;i<=10;i++){ const f=i/10;
+      sparks(partner.x+(t.x-partner.x)*f, partner.y+(t.y-partner.y)*f, 2, partner.style.color);
+      sparks(r.x+(t.x-r.x)*f, r.y+(t.y-r.y)*f, 2, s.color); }
+    shockwave(t.x,t.y,'#ffd24a',3.4); shockwave(t.x,t.y,partner.style.color,2.4); shockwave(t.x,t.y,s.color,1.6);
+    impactBurst(t.x,t.y,ka0,2.6,'#ffd24a'); impactBurst(t.x,t.y,angTo(partner,t),2.2,partner.style.color);
+    sparks(t.x,t.y,40,'#ffd24a'); shards(t.x,t.y,10,'#e8f0f7');
+    t.vx+=Math.cos(ka0)*6; t.vy+=Math.sin(ka0)*6;
+    Match.hitstop=Math.max(Match.hitstop,7); Match.timescale=Math.min(Match.timescale,0.5);
+    Camera.shake(14); Camera.punch && Camera.punch();
+    t.lastHit=null;
+  } else t.lastHit={by:r,tick:Match.tick};
+
   t.hp = Math.max(0, t.hp-dmg);
   t.hurt = 12; t.flash=1;
   r.stats.landed++; r.stats.dealt+=dmg; t.stats.taken+=dmg;
@@ -495,17 +525,20 @@ function resolveAttack(r){
   if(dmg>=12){ debris(t.x,t.y, 8); shards(t.x,t.y,heavyish?7:4,'#c3d0e4'); }
   if(heavyish||backstab){ scorch(t.x+Math.cos(ka)*10,t.y+Math.sin(ka)*10, 22+dmg, '#05070c'); Match.hitstop=Math.max(Match.hitstop, backstab?4:3); }
   Camera.shake(a.kind==='light'?3.5:10);
-  announceImpact(a.kind==='grapple'?'STEEL SLAM':a.kind==='heavy'?'HEAVY IMPACT':backstab?'BACK STRIKE':'DIRECT HIT', `${r.name} // ${dmg} DAMAGE`, heavyish);
+  if(combo) announceImpact(combo, `TEAM ${r.team} COMBO // ${partner.name} + ${r.name} // ${dmg} DMG`, true);
+  else announceImpact(a.kind==='grapple'?'STEEL SLAM':a.kind==='heavy'?'HEAVY IMPACT':backstab?'BACK STRIKE':'DIRECT HIT', `${r.name} // ${dmg} DAMAGE`, heavyish);
   a.kind==='light'?Sound.hit():Sound.heavy();
 
   if(a.kind==='light' && r.comboLeft>0) r.comboLeft--;
   else if(a.kind==='light') r.comboLeft = s.combo-1;
 
   let why = `${s.label}: ${a.kind} landed on ${t.name}`;
+  if(combo) why = `TEAM COMBO "${combo}" — ${partner.name} (${partner.style.label}) set up, ${r.name} (${s.label}) followed through (+60% bonus)`;
   if(backstab) why += ' from behind (+50% back-attack bonus)';
   if(a.kind==='grapple') why += ' — throw executed, opponent slammed away';
   if(r.comboLeft>0) why += ` — combo chain ${s.combo-r.comboLeft}/${s.combo}`;
-  Log.event('hit', r, why, {target:t, action:a.kind+'_attack', outcome:'HIT', dmg, hpBefore, hpAfter:t.hp, myHp});
+  Log.event('hit', r, why, {target:t, action:combo?'team_combo':a.kind+'_attack', outcome:'HIT', dmg, hpBefore, hpAfter:t.hp, myHp});
+  if(combo) Log.turning(`Team ${r.team} landed "${combo}" (${partner.name} + ${r.name}) on ${t.name} for ${dmg} at tick ${Match.tick}.`);
 
   if(t.hp<=0){
     t.alive=false; t.setState('DISABLED','systems offline');
