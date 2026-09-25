@@ -112,7 +112,8 @@
     #app{grid-template-columns:1fr;grid-template-rows:52px minmax(0,1fr) 58px}
      #broadcast{padding:0 10px}.brand{text-align:left}.brand strong{font-size:21px}.brand span{font-size:6px;letter-spacing:1.6px}.live{position:absolute;left:10px;bottom:5px}.live span:last-child{font-size:6px;display:inline}.clock small{display:block;font-size:6px}#timer{font-size:17px}
     #log{position:absolute;inset:52px 0 58px 25%;z-index:30;box-shadow:-20px 0 60px #000;display:flex}#log.hide{display:none}
-    #roster{left:8px;top:10px;width:145px;gap:4px}#roster:before{font-size:7px}.card{padding:5px 6px}.card .nm{font-size:8px}.card .sty{font-size:6px}.hp{margin-top:3px}
+     /* Health and names remain on the fighters; the desktop roster must not cover the phone arena. */
+     #roster{display:none}
     #bar{padding:8px;gap:6px}button,select{padding:7px 8px;font-size:9px}#ticker{display:none}
      #banner h1{font-size:54px}#banner .sub{font-size:8px}.frame-corner{display:none}#viewer{right:8px;top:9px;font-size:7px}#telemetry{left:8px;bottom:8px;font-size:6px}#impactCall{font-size:34px;width:90%}
      #builder{justify-content:flex-start;padding:12px 10px 20px;gap:10px}.bd-teams{grid-template-columns:1fr}
@@ -200,25 +201,25 @@
 
 /* ------------------------------ CONFIG ---------------------------------- */
 const W = 1500, H = 1000;            // world size
-const CAGE = {x0:60, y0:60, x1:W-60, y1:H-60};  // steel cage perimeter — fighters stay inside
+ const CAGE = {x0:W/2-310, y0:H/2-255, x1:W/2+310, y1:H/2+255};  // compact center cage
 const TICK = 1000 / 60;              // fixed timestep
 const MATCH_LIMIT = 90 * 60;         // ticks (90s)
 
 const STYLES = {
-  KUNG_FU: { key:'KUNG_FU', label:'Kung Fu', color:'#43d9ff', speed:2.85, range:52, hp:100,
-    light:6, heavy:11, cdLight:16, cdHeavy:70, windup:7, recover:10, dodge:0.55, prefer:70, combo:4,
+   KUNG_FU: { key:'KUNG_FU', label:'Kung Fu', color:'#43d9ff', speed:2.85, range:61, hp:100,
+     light:6, heavy:11, cdLight:10, cdHeavy:50, windup:6, recover:7, dodge:0.55, prefer:65, combo:4,
     blurb:'circles, flanks, chains light strikes' },
-  WRESTLER:{ key:'WRESTLER',label:'Wrestler',color:'#ffb43d', speed:2.05, range:42, hp:140,
-    light:9, heavy:20, cdLight:30, cdHeavy:95, windup:14, recover:20, dodge:0.12, prefer:30, combo:1,
+   WRESTLER:{ key:'WRESTLER',label:'Wrestler',color:'#ffb43d', speed:2.05, range:52, hp:140,
+     light:9, heavy:20, cdLight:20, cdHeavy:68, windup:11, recover:14, dodge:0.12, prefer:36, combo:1,
     blurb:'closes, grapples, throws into walls' },
-  BOXER:   { key:'BOXER',   label:'Boxer',   color:'#ff6ea9', speed:2.45, range:50, hp:115,
-    light:5, heavy:18, cdLight:14, cdHeavy:80, windup:9, recover:14, dodge:0.45, prefer:62, combo:3,
+   BOXER:   { key:'BOXER',   label:'Boxer',   color:'#ff6ea9', speed:2.45, range:62, hp:115,
+     light:5, heavy:18, cdLight:9, cdHeavy:56, windup:7, recover:9, dodge:0.45, prefer:66, combo:3,
     blurb:'in-and-out footwork, jabs, counters' },
-  BRAWLER: { key:'BRAWLER', label:'Brawler', color:'#ff4d5e', speed:2.35, range:56, hp:130,
-    light:10, heavy:25, cdLight:26, cdHeavy:60, windup:18, recover:28, dodge:0.08, prefer:24, combo:2,
+   BRAWLER: { key:'BRAWLER', label:'Brawler', color:'#ff4d5e', speed:2.35, range:65, hp:130,
+     light:10, heavy:25, cdLight:18, cdHeavy:44, windup:13, recover:19, dodge:0.08, prefer:30, combo:2,
     blurb:'rushes in, over-commits, huge damage' },
-  MARTIAL: { key:'MARTIAL', label:'Martial Arts', color:'#5ce08a', speed:2.5, range:52, hp:110,
-    light:7, heavy:16, cdLight:20, cdHeavy:75, windup:10, recover:14, dodge:0.5, prefer:58, combo:3,
+   MARTIAL: { key:'MARTIAL', label:'Martial Arts', color:'#5ce08a', speed:2.5, range:62, hp:110,
+     light:7, heavy:16, cdLight:13, cdHeavy:54, windup:8, recover:10, dodge:0.5, prefer:64, combo:3,
     blurb:'adaptive: evades, reads, punishes' },
 };
 const STYLE_KEYS = Object.keys(STYLES);
@@ -244,11 +245,11 @@ const Sound = {
 /* ------------------------------ ARENA ----------------------------------- */
 function makeObstacles(){
   return [
-    {x:W*0.5, y:H*0.84, r:70, kind:'pillar'},
-    {x:W*0.22,y:H*0.28, r:52, kind:'pillar'},
-    {x:W*0.78,y:H*0.72, r:52, kind:'pillar'},
-    {x:W*0.24,y:H*0.76, r:44, kind:'pillar'},
-    {x:W*0.76,y:H*0.24, r:44, kind:'pillar'},
+     {x:W/2, y:H/2+205, r:38, kind:'pillar'},
+     {x:W/2-225,y:H/2-170, r:32, kind:'pillar'},
+     {x:W/2+225,y:H/2+170, r:32, kind:'pillar'},
+     {x:W/2-225,y:H/2+170, r:30, kind:'pillar'},
+     {x:W/2+225,y:H/2-170, r:30, kind:'pillar'},
   ];
 }
 function blocksSight(a,b,obs){
@@ -308,8 +309,8 @@ function spawnMatch(squad){
     const team=i<teamACount?'A':'B';
     const slot=team==='A'?i:i-teamACount;
     const count=team==='A'?teamACount:teamBCount;
-    const y=H/2+(slot-(count-1)/2)*104;
-    const x=W/2+(team==='A'?-150:150);
+     const y=H/2+(slot-(count-1)/2)*86;
+     const x=W/2+(team==='A'?-115:115);
     Match.robots.push(new Robot(names[i], k, x, y, team));
   });
   Log.head(Match.robots);
@@ -512,8 +513,12 @@ function resolveAttack(r){
   t.vx+=Math.cos(ka)*push; t.vy+=Math.sin(ka)*push;
 
   const heavyish = a.kind!=='light';
-  sparks(t.x,t.y, a.kind==='light'?11:24, s.color);
-  impactBurst(t.x,t.y,ka,a.kind==='light'?1:1.75,s.color);
+   sparks(t.x,t.y, a.kind==='light'?20:34, s.color);
+   sparks(t.x,t.y, a.kind==='light'?8:15, '#e8f0f7');
+   impactBurst(t.x,t.y,ka,a.kind==='light'?1.35:2.1,s.color);
+   // Brilliant contact core and directional speed slash make even light jabs readable on a phone.
+   Match.particles.push({x:t.x,y:t.y,life:10,max:10,k:'flare',c:'#e8f0f7',rot:ka,sz:heavyish?1.7:1.15});
+   arcSlash(midpointX(r,t),midpointY(r,t),ka,s.color,0.65,heavyish?68:48);
   dmgNumber(t.x,t.y,dmg,backstab||heavyish,backstab?'#ff5a1f':heavyish?'#ffd24a':'#e8f0f7');
   // style-signature strike FX
   const mid={x:(r.x+t.x)/2,y:(r.y+t.y)/2};
@@ -524,7 +529,7 @@ function resolveAttack(r){
   else { arcSlash(mid.x,mid.y,ka,s.color,1.1,58); shockwave(t.x,t.y,s.color,heavyish?1.4:0.7); }
   if(dmg>=12){ debris(t.x,t.y, 8); shards(t.x,t.y,heavyish?7:4,'#c3d0e4'); }
   if(heavyish||backstab){ scorch(t.x+Math.cos(ka)*10,t.y+Math.sin(ka)*10, 22+dmg, '#05070c'); Match.hitstop=Math.max(Match.hitstop, backstab?4:3); }
-  Camera.shake(a.kind==='light'?3.5:10);
+   Camera.shake(a.kind==='light'?4:11);
   if(combo) announceImpact(combo, `TEAM ${r.team} COMBO // ${partner.name} + ${r.name} // ${dmg} DMG`, true);
   else announceImpact(a.kind==='grapple'?'STEEL SLAM':a.kind==='heavy'?'HEAVY IMPACT':backstab?'BACK STRIKE':'DIRECT HIT', `${r.name} // ${dmg} DAMAGE`, heavyish);
   a.kind==='light'?Sound.hit():Sound.heavy();
@@ -602,6 +607,8 @@ function impactBurst(x,y,a,power,c){
     Match.particles.push({x,y,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,life:rnd(10,20),max:20,
       c:c||'#ff5a1f',k:'streak',rot:ang,sz:rnd(18,42)*(power||1)});
   }
+ function midpointX(a,b){return (a.x+b.x)/2;}
+ function midpointY(a,b){return (a.y+b.y)/2;}
 }
 function arcSlash(x,y,a,c,spread,radius){
   Match.particles.push({x,y,life:14,max:14,c,k:'arc',rot:a,sz:radius||52,sp:spread||1.5});
@@ -632,25 +639,32 @@ function stepParticles(){
 
 /* ------------------------------ CAMERA ---------------------------------- */
 const Camera = {
-  x:W/2,y:H/2,z:1,sx:0,tz:1,
+   x:W/2,y:H/2,z:1,sx:0,tz:1,
   shakeAmt:0,
   shake(v){ this.shakeAmt=Math.min(24,this.shakeAmt+v); },
-  punch(){ this.tz*=1.18; },
+   punch(){ this.tz=Math.min(1.08,this.tz*1.08); },
   snap(){ this.update(true); },
   update(instant){
-    const live=Match.robots.filter(r=>r.alive);
-    const pts = live.length?live:Match.robots;
+     // Frame every combatant (including disabled chassis), not only the survivors.
+     const pts = Match.robots;
+     if(!pts.length) return;
     let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
     for(const r of pts){minX=Math.min(minX,r.x);maxX=Math.max(maxX,r.x);minY=Math.min(minY,r.y);maxY=Math.max(maxY,r.y);}
     const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
-    // Wider framing at battle start so every bot is on screen from the bell.
-    const intro = Match.phase==='INTRO';
-    const pad = intro ? 460 : 280;
-    const zx=cv.width/(maxX-minX+pad), zy=cv.height/(maxY-minY+pad);
-    let z=clamp(Math.min(zx,zy), intro?0.4:0.45, intro?1.25:1.6);
-    if(live.length===1) z=Math.min(z,1.1);
+     // Canvas backing pixels are DPR-scaled; the camera zoom is in CSS pixels.
+     // Keep a generous safe zone for nameplates, impact FX and camera shake.
+     const mobile=cv.clientWidth<=820;
+     const pad=Match.phase==='INTRO'?210:150;
+     const zx=cv.clientWidth/(maxX-minX+pad), zy=cv.clientHeight/(maxY-minY+pad);
+     const fit=Math.min(zx,zy);
+     const z=Math.min(fit,mobile?1.15:1.6);
     const k = instant?1:0.06;
-    this.x+=(cx-this.x)*k; this.y+=(cy-this.y)*k; this.z+=(z*(this.tz)-this.z)*k;
+     this.x+=(cx-this.x)*k; this.y+=(cy-this.y)*k;
+     // Never let a delayed camera move or a dramatic zoom punch crop a fighter.
+     this.z=Math.min(this.z+(z*this.tz-this.z)*k,fit);
+     const visibleW=cv.clientWidth/this.z, visibleH=cv.clientHeight/this.z;
+     this.x=clamp(this.x,maxX+75-visibleW/2,minX-75+visibleW/2);
+     this.y=clamp(this.y,maxY+75-visibleH/2,minY-75+visibleH/2);
     this.tz += (1-this.tz)*0.05;
     this.shakeAmt*=0.88;
   },
@@ -988,6 +1002,13 @@ function renderFrame(f, time){
       ctx.beginPath(); ctx.arc(0,0,R,-sp/2,sp/2); ctx.stroke();
       ctx.shadowBlur=0; ctx.restore();
     }
+     else if(p.k==='flare'){
+       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);
+       const q=al*(p.sz||1);ctx.globalAlpha=al;ctx.shadowBlur=24;ctx.shadowColor=p.c;
+       ctx.strokeStyle=p.c;ctx.lineWidth=5*q;ctx.lineCap='round';
+       ctx.beginPath();ctx.moveTo(-28*q,0);ctx.lineTo(28*q,0);ctx.moveTo(0,-17*q);ctx.lineTo(0,17*q);ctx.stroke();
+       ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(0,0,8*q,0,7);ctx.fill();ctx.restore();
+     }
     else if(p.k==='dmg'){
       ctx.save(); ctx.translate(p.x,p.y);
       const pop = al>0.85 ? 1+(1-(al-0.85)/0.15)*0.0 : 1;
