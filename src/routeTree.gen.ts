@@ -10,43 +10,49 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as IndexRouteImport } from './routes/index_'
+import { Route as LegacyRouteImport } from './routes/_legacy'
+import { Route as LegacyIndexRouteImport } from './routes/_legacy.index_'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const LegacyRoute = LegacyRouteImport.update({
+  id: '/_legacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegacyIndexRoute = LegacyIndexRouteImport.update({
   id: '/index_',
   path: '/index',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LegacyRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/index': typeof IndexRoute
+  '/index': typeof LegacyIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/index': typeof IndexRoute
+  '/index': typeof LegacyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/index_': typeof IndexRoute
+  '/_legacy': typeof LegacyRouteWithChildren
+  '/_legacy/index_': typeof LegacyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/index'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/index'
-  id: '__root__' | '/' | '/index_'
+  id: '__root__' | '/' | '/_legacy' | '/_legacy/index_'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  IndexRoute: typeof IndexRoute
+  LegacyRoute: typeof LegacyRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -58,19 +64,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/index_': {
-      id: '/index_'
+    '/_legacy': {
+      id: '/_legacy'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof LegacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_legacy/index_': {
+      id: '/_legacy/index_'
       path: '/index'
       fullPath: '/index'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof LegacyIndexRouteImport
+      parentRoute: typeof LegacyRoute
     }
   }
 }
 
+interface LegacyRouteChildren {
+  LegacyIndexRoute: typeof LegacyIndexRoute
+}
+
+const LegacyRouteChildren: LegacyRouteChildren = {
+  LegacyIndexRoute: LegacyIndexRoute,
+}
+
+const LegacyRouteWithChildren =
+  LegacyRoute._addFileChildren(LegacyRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  IndexRoute: IndexRoute,
+  LegacyRoute: LegacyRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
