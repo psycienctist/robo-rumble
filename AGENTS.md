@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep the simulator in the standalone public HTML file and embed it at `/`; preserve `/index` as a redirect to `/` so existing entry links remain usable.

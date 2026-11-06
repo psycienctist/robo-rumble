@@ -1173,7 +1173,9 @@ function syncRoster(f){
     bar.style.background=hpF>0.5?'#5ce08a':hpF>0.25?'#ffb43d':'#ff4d5e';
   });
 }
-function showBanner(title,sub){ banner.querySelector('h1').textContent=title;
+function showBanner(title,sub){
+  clearTimeout(impactTimer); impactCall.classList.remove('show');
+  banner.querySelector('h1').textContent=title;
   banner.querySelector('.sub').textContent=sub; banner.classList.remove('hide'); }
 function hideBanner(){ banner.classList.add('hide'); }
 
