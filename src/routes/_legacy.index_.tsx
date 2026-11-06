@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/index_")({
+export const Route = createFileRoute("/_legacy/index_")({
   beforeLoad: () => {
     throw redirect({ to: "/", replace: true });
   },
